@@ -4,7 +4,7 @@
 
 Luma is a local music player built with Tauri, React, TypeScript, and Rust.
 
-**Current version: 1.1.4.** Screenshots show the current interface with fictional tracks, sample artwork, and simulated playback data.
+**Current version: 1.1.5.** Screenshots show the current interface with fictional tracks, sample artwork, and simulated playback data.
 
 ## Features
 
@@ -117,10 +117,10 @@ npm run build:all
 
 `npm run build` compiles the frontend. The packaging commands compile the frontend and Rust backend and place installers in `src-tauri/target/release/bundle/`. CI runs both regression suites and installs frontend dependencies from the lockfile.
 
-For version 1.1.4 on x86-64 Linux, the Debian output is `src-tauri/target/release/bundle/deb/Luma_1.1.4_amd64.deb`. Install the locally built package from the repository root:
+For version 1.1.5 on x86-64 Linux, the Debian output is `src-tauri/target/release/bundle/deb/Luma_1.1.5_amd64.deb`. Install the locally built package from the repository root:
 
 ```bash
-sudo apt install ./src-tauri/target/release/bundle/deb/Luma_1.1.4_amd64.deb
+sudo apt install ./src-tauri/target/release/bundle/deb/Luma_1.1.5_amd64.deb
 ```
 
 When changing the application version, keep `package.json`, the root entries in `package-lock.json`, `src-tauri/Cargo.toml`, the `luma` entry in `src-tauri/Cargo.lock`, and `src-tauri/tauri.conf.json` aligned.
