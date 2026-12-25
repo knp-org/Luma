@@ -221,7 +221,7 @@ export function Analytics({ songs, onPlaySong }: AnalyticsProps) {
 
     return (
         <div className="p-8 h-full overflow-y-auto pb-32">
-            <GlassHeading as="h1" className="text-3xl font-bold text-white mb-1">Analytics</GlassHeading>
+            <GlassHeading as="h1" className="luma-page-title mb-1">Analytics</GlassHeading>
             <GlassText as="p" className="text-sm text-white/65 mb-8">
                 Computed locally from your library — nothing leaves this machine.
             </GlassText>

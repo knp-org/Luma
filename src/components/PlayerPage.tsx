@@ -205,15 +205,16 @@ export function PlayerPage({
                 const first = controls[0], last = controls[controls.length - 1];
                 if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last?.focus(); }
                 else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first?.focus(); }
-            }} className="fixed inset-0 z-[2000] bg-neutral-950 flex flex-col animate-fade-in overflow-hidden">
+            }} className="luma-player-page fixed inset-0 z-[2000] bg-neutral-950 flex flex-col overflow-hidden">
             {/* Background */}
             {artSrc && (
                 <div
-                    className="absolute inset-0 bg-cover bg-center opacity-30 blur-3xl scale-110"
+                    className="luma-player-art-bg absolute inset-0 bg-cover bg-center opacity-40 blur-3xl scale-125"
                     style={{ backgroundImage: `url(${artSrc})` }}
                 ></div>
             )}
-            <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-transparent to-black/90"></div>
+            <div className="luma-ambient luma-ambient--player" aria-hidden="true"><span /><span /><span /></div>
+            <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-black/10 to-black/85"></div>
 
             {/* Header */}
             <div className="relative z-50 flex items-center px-6 pt-10 pb-3 pr-[160px]">
@@ -221,13 +222,13 @@ export function PlayerPage({
                 <GlassButton variant="ghost" onClick={onClose} aria-label="Back to library" autoFocus className="p-2 hover:bg-white/10 rounded-full transition-colors relative z-10">
                     <IconArrowLeft size={24} />
                 </GlassButton>
-                <div className="absolute left-1/2 -translate-x-1/2 text-sm text-white/65 font-medium z-10 pointer-events-none">Now Playing</div>
+                <div className="luma-eyebrow absolute left-1/2 -translate-x-1/2 z-10 pointer-events-none">Now Playing</div>
             </div>
 
             {/* Main Layout */}
             <div className="luma-player-layout flex-1 flex relative z-10 overflow-hidden items-center justify-center" data-panel-open={Boolean(panel)}>
                 {/* Player Content (Fixed Center — never shifts when drawers open) */}
-                <div className="luma-player-content absolute inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-3xl flex flex-col items-center px-4 sm:px-8 z-10 overflow-y-auto overflow-x-hidden scrollbar-hidden py-3">
+                <div className="luma-player-content absolute inset-y-0 left-1/2 -translate-x-1/2 w-full max-w-3xl flex flex-col items-center px-4 sm:px-8 z-10 overflow-y-auto overflow-x-hidden luma-scroll py-3">
                     {/* Album Art Stack Carousel (Prev 3, Active, Next 3) */}
                     <div className="relative w-full flex items-center justify-center mb-3 h-[clamp(11rem,30vh,17rem)] select-none overflow-visible flex-shrink-0">
                         {/* Previous 3 Songs Stacked (Left) */}
@@ -259,8 +260,8 @@ export function PlayerPage({
 
                         {/* Current Active Song (Center) */}
                         <div className="relative z-20 w-[clamp(11rem,30vh,17rem)] h-[clamp(11rem,30vh,17rem)] transform-gpu transition-transform duration-500 ease-out hover:scale-105">
-                            <div className="w-full h-full rounded-2xl overflow-hidden shadow-2xl shadow-black/80 border border-white/20 flex items-center justify-center bg-black/60">
-                                <AlbumArt song={currentSong} className="w-full h-full" placeholderContent={<div className="text-8xl">💿</div>} useOriginal={true} objectFit="contain" smooth={true} />
+                            <div className="luma-player-hero-art w-full h-full rounded-2xl overflow-hidden border border-white/15 flex items-center justify-center bg-black/60">
+                                <AlbumArt song={currentSong} className="w-full h-full" useOriginal={true} objectFit="contain" smooth={true} />
                             </div>
                         </div>
 
@@ -296,18 +297,18 @@ export function PlayerPage({
                     )}
                     <div className="text-center mb-3 max-w-md w-full px-4 flex-shrink-0">
                         <div className="flex items-center justify-center gap-4 mb-1">
-                            <GlassHeading as="h1" className="text-xl sm:text-2xl md:text-3xl font-bold text-white truncate max-w-[80%]">{currentSong.title || "Unknown Title"}</GlassHeading>
+                            <GlassHeading as="h1" className="luma-player-title truncate max-w-[80%]">{currentSong.title || "Unknown Title"}</GlassHeading>
                             <GlassButton variant="ghost"
                                 onClick={onToggleFavorite}
-                                className={`p-2 transition-colors ${isFavorite ? 'text-red-500' : 'text-white/60 hover:text-white'}`}
+                                className={`luma-favorite p-2 transition-colors ${isFavorite ? 'luma-favorite--on' : 'luma-text-2 hover:text-white'}`}
                                 title={isFavorite ? "Remove from favorites" : "Add to favorites"}
                                 aria-label={isFavorite ? "Remove from favorites" : "Add to favorites"} aria-pressed={isFavorite}
                             >
                                 <IconFavorites size={24} fill={isFavorite ? "currentColor" : "none"} stroke="currentColor" strokeWidth={isFavorite ? "0" : "2"} />
                             </GlassButton>
                         </div>
-                        <GlassText as="p" className="text-base sm:text-lg text-white/60 truncate">{currentSong.artist || "Unknown Artist"}</GlassText>
-                        <GlassText as="p" className="text-xs sm:text-sm text-white/65 truncate mt-1">{currentSong.album || "Unknown Album"}</GlassText>
+                        <GlassText as="p" className="text-base sm:text-lg luma-text-2 truncate">{currentSong.artist || "Unknown Artist"}</GlassText>
+                        <GlassText as="p" className="text-xs sm:text-sm luma-text-3 truncate mt-1">{currentSong.album || "Unknown Album"}</GlassText>
                     </div>
                     <div className="w-full max-w-lg flex-shrink-0">
                         <SeekSlider key={currentSong.path} value={currentTime} duration={currentSong.duration_seconds} onSeek={onSeek} />
@@ -368,7 +369,7 @@ export function PlayerPage({
                                 <IconEdit size={16} /> {isEditing ? 'Cancel editing' : 'Edit lyrics'}
                             </GlassButton>
                         </div>}
-                        <div ref={lyricsContainerRef} className="relative flex-1 overflow-y-auto scrollbar-hidden p-4 flex flex-col">
+                        <div ref={lyricsContainerRef} className="relative flex-1 overflow-y-auto luma-scroll p-4 flex flex-col">
                             {isEditing ? (
                                 <>
                                     <GlassTextarea

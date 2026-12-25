@@ -111,12 +111,12 @@ export function SongInfoModal({ song, onClose, onSongUpdate }: SongInfoModalProp
                 </div>
 
                 {/* Metadata */}
-                <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto scrollbar-hidden">
+                <div className="p-6 space-y-4 max-h-[60vh] overflow-y-auto luma-scroll">
                     {isEditing ? (
                         <div className="space-y-4">
                             {/* Reuse input style */}
                             {(() => {
-                                const labelClass = "text-xs font-mono uppercase text-white/65 block mb-1";
+                                const labelClass = "luma-label block mb-1";
                                 return (
                                     <>
                                         <div>
@@ -222,7 +222,7 @@ export function SongInfoModal({ song, onClose, onSongUpdate }: SongInfoModalProp
                                 {/* Technical Info Group */}
                                 <GlassDivider className="my-4" />
                                 <div>
-                                    <div className="text-white/60 font-mono uppercase text-xs mb-3">Technical Info</div>
+                                    <div className="luma-label mb-3">Technical Info</div>
                                     <div className="grid grid-cols-2 gap-x-4 gap-y-2">
                                         <InfoRow label="Bitrate" value={song.bitrate ? `${song.bitrate} kbps` : "—"} mono compact />
                                         <InfoRow label="Sample Rate" value={song.sample_rate ? `${song.sample_rate} Hz` : "—"} mono compact />
@@ -244,7 +244,7 @@ export function SongInfoModal({ song, onClose, onSongUpdate }: SongInfoModalProp
                                 {/* File Path */}
                                 <GlassDivider className="my-4" />
                                 <div>
-                                    <span className="text-white/60 font-mono uppercase text-xs block mb-1">File Path</span>
+                                    <span className="luma-label block mb-1">File Path</span>
                                     <span className="text-white/65 text-xs break-all font-mono leading-relaxed select-text">{song.path}</span>
                                 </div>
                             </div>
@@ -268,7 +268,7 @@ export function SongInfoModal({ song, onClose, onSongUpdate }: SongInfoModalProp
 function InfoRow({ label, value, mono, compact }: { label: string; value: string; mono?: boolean, compact?: boolean }) {
     return (
         <div className={`flex justify-between border-b border-white/5 ${compact ? 'pb-1' : 'pb-2'}`}>
-            <span className="text-white/65 font-mono uppercase text-xs">{label}</span>
+            <span className="luma-label">{label}</span>
             <span className={`text-white/80 ${mono ? 'font-mono' : ''} ${compact ? 'text-xs' : 'text-sm'}`}>{value}</span>
         </div>
     );

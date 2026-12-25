@@ -2,8 +2,8 @@ import { useState, useEffect, useRef, useMemo, memo } from 'react';
 import { Song, Playlist } from '../types';
 import { sortLibrary, type LibrarySort } from '../utils/librarySort';
 import { AlbumArt } from './AlbumArt';
-import { GlassButton, GlassHeading, GlassText, GlassEmptyState, GlassBadge, GlassSkeleton, GlassSearch, GlassSelect, GlassCard, GlassCheckbox, IconX } from '@knp-org/liquid-glass-ui';
-import { IconPlaySolid, IconMoreVertical, IconPause, IconInfo, IconPlus, IconMusicNote, IconAnalytics } from '@knp-org/liquid-glass-ui';
+import { GlassButton, GlassHeading, GlassEmptyState, GlassSkeleton, GlassSearch, GlassSelect, GlassCard, GlassCheckbox, IconX } from '@knp-org/liquid-glass-ui';
+import { IconPlaySolid, IconMoreVertical, IconInfo, IconPlus, IconMusicNote, IconNextTrack, IconQueue, IconShuffle, IconChevronLeft } from '@knp-org/liquid-glass-ui';
 
 interface LibraryProps {
     songs: Song[];
@@ -87,11 +87,34 @@ export function Library({
     }
     visibleIndices.sort((a, b) => a - b);
 
+    const playable = useMemo(() => filteredSongs.filter(song => !song.missing), [filteredSongs]);
+    const totalSeconds = useMemo(() => filteredSongs.reduce((sum, song) => sum + (song.duration_seconds || 0), 0), [filteredSongs]);
+    const playAll = () => { if (playable.length) onPlaySong(playable[0], playable); };
+    const shuffleAll = () => {
+        if (!playable.length) return;
+        const shuffled = [...playable];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        onPlaySong(shuffled[0], shuffled);
+    };
+    const countLabel = searchQuery
+        ? `${filteredSongs.length.toLocaleString()} of ${songs.length.toLocaleString()} songs`
+        : `${songs.length.toLocaleString()} ${songs.length === 1 ? 'song' : 'songs'}`;
+
     return (
         <>
             <header className="luma-library-header">
-                <div className="luma-library-title"><GlassHeading as="h1" className="text-2xl font-bold text-white">{title}</GlassHeading>
-                    <GlassBadge>{searchQuery ? `${filteredSongs.length} of ${songs.length}` : songs.length} songs</GlassBadge>
+                <div className="luma-library-title">
+                    <div className="min-w-0">
+                        <GlassHeading as="h1" className="luma-page-title">{title}</GlassHeading>
+                        <p className="luma-page-meta">{countLabel}{totalSeconds > 0 && <> · {formatTotalDuration(totalSeconds)}</>}</p>
+                    </div>
+                    {songs.length > 0 && <div className="luma-library-actions">
+                        <GlassButton type="button" variant="primary" onClick={playAll} disabled={!playable.length}><IconPlaySolid size={16} fill="currentColor" />Play</GlassButton>
+                        <GlassButton type="button" variant="secondary" onClick={shuffleAll} disabled={!playable.length}><IconShuffle size={18} variant="on" />Shuffle</GlassButton>
+                    </div>}
                 </div>
                 <div className="luma-library-tools">
                     <div className="luma-search">
@@ -105,18 +128,18 @@ export function Library({
                 </div>
             </header>
 
-            <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 scrollbar-hidden"
+            <div ref={scrollRef} className="luma-song-scroll flex-1 overflow-y-auto px-4 pb-4 luma-scroll"
                 onScroll={event => setScrollTop(event.currentTarget.scrollTop)}
                 onFocusCapture={event => setFocusedPath((event.target as HTMLElement).closest<HTMLElement>('[data-song-path]')?.dataset.songPath ?? null)}
                 onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocusedPath(null); }}>
                 {loading ? (
-                    <div className="flex flex-col gap-3 p-4">
-                        <GlassSkeleton height="48px" />
-                        <GlassSkeleton height="48px" />
-                        <GlassSkeleton height="48px" />
+                    <div className="flex flex-col gap-3 pt-4">
+                        <GlassSkeleton height="56px" />
+                        <GlassSkeleton height="56px" />
+                        <GlassSkeleton height="56px" />
                     </div>
                 ) : songs.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center h-64 text-white/65 gap-4">
+                    <div className="flex flex-col items-center justify-center h-64 gap-4 luma-text-2">
                         <GlassEmptyState
                             icon={<IconMusicNote size={48} />}
                             title="No Songs"
@@ -128,26 +151,38 @@ export function Library({
                             ) : undefined}
                         />
                     </div>
-                ) : (
+                ) : (<>
+                    {filteredSongs.length > 0 && <div className="luma-song-columns" aria-hidden="true">
+                        <span className="luma-song-columns-title">Title</span>
+                        <span className="luma-song-album">Album</span>
+                        <span className="luma-song-time">Time</span>
+                        <span className="luma-song-menu" />
+                    </div>}
                     <div role="list" aria-label={title} style={{ position: 'relative', height: filteredSongs.length * rowHeight + 128 }}>
                         {visibleIndices.map(index => {
                             const song = filteredSongs[index];
                             return (
                                 <div key={song.path} role="listitem" aria-setsize={filteredSongs.length} aria-posinset={index + 1}
                                     data-song-path={song.path}
-                                    style={{ position: 'absolute', top: index * rowHeight, left: 0, right: 0, height: 66, zIndex: menuOpenFor === song.path ? 40 : undefined }}>
+                                    style={{ position: 'absolute', top: index * rowHeight, left: 0, right: 0, height: rowHeight - 4, zIndex: menuOpenFor === song.path ? 40 : undefined }}>
                                     <SongRow song={song} isCurrent={currentSong?.path === song.path}
                                         isPlaying={currentSong?.path === song.path && isPlaying}
                                         menuOpen={menuOpenFor === song.path} playlists={playlists} {...actions} />
                                 </div>
                             );
                         })}
-                        {filteredSongs.length === 0 && <p className="p-6 text-white/65">No matching songs</p>}
+                        {filteredSongs.length === 0 && <p className="p-6 luma-text-2">No matching songs</p>}
                     </div>
-                )}
+                </>)}
             </div>
         </>
     );
+}
+
+function formatTotalDuration(seconds: number) {
+    const hours = Math.floor(seconds / 3600);
+    const minutes = Math.round((seconds % 3600) / 60);
+    return hours > 0 ? `${hours} hr ${minutes} min` : `${minutes} min`;
 }
 
 interface SongRowProps {
@@ -181,120 +216,97 @@ const SongRow = memo(({
         if (!menuOpen) setShowSubmenu(false);
     }, [menuOpen]);
 
+    const displayTitle = song.title || song.path.split('/').pop();
     return (
-        <GlassCard
+        <div
             onClick={() => onPlay(song)}
-            tabIndex={0} aria-label={`Play ${song.title || song.path.split('/').pop()}`}
+            tabIndex={0} aria-label={`Play ${displayTitle}`}
             onKeyDown={event => { if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); onPlay(song); } }}
-            style={{ height: 66, boxSizing: 'border-box' }}
-            className={`group flex items-center !p-2 rounded-lg transition-all cursor-pointer border border-transparent relative
-        ${isCurrent
-                    ? "bg-white/10 border-white/10 shadow-lg backdrop-blur-sm"
-                    : "hover:bg-white/5 hover:border-white/5"
-                } ${menuOpen ? "z-40" : "z-0"}`}
+            className="luma-song-row group" data-current={isCurrent || undefined} data-menu-open={menuOpen || undefined}
         >
-            {/* Album Art / Play Icon */}
-            <div className="relative w-12 h-12 rounded-lg overflow-hidden mr-4 flex-shrink-0">
+            <div className="luma-song-art">
                 <AlbumArt song={song} className="w-full h-full" />
+                {!isCurrent && <div className="luma-song-play"><IconPlaySolid size={18} fill="white" /></div>}
+            </div>
 
-                {/* Play overlay on hover (only when not current) */}
-                {!isCurrent && (
-                    <div className="absolute inset-0 bg-black/60 flex items-center justify-center opacity-70 group-hover:opacity-100 focus-visible:opacity-100 transition-opacity z-10">
-                            <IconPlaySolid size={20} fill="white" />
-                    </div>
-                )}
-
-                {/* Playing animation for current song */}
+            <div className="luma-song-main">
+                <div className="luma-song-title">{displayTitle}</div>
+                <div className="luma-song-sub">
+                    <span>{song.artist || "Unknown Artist"}</span>
+                    <span className="luma-song-sub-album"> · {song.album || "Unknown Album"}</span>
+                </div>
+            </div>
+            <div className="luma-song-album">{song.album || "Unknown Album"}</div>
+            <div className="luma-song-time">
                 {isCurrent && (
-                    <div className="absolute inset-0 bg-black/70 flex items-center justify-center gap-0.5">
-                        {isPlaying ? (
-                            <IconAnalytics size={20} aria-label="Playing" />
-                        ) : (
-                            // Paused icon
-                            <IconPause size={20} fill="white" />
-                        )}
-                    </div>
+                    <span className={`luma-eq ${isPlaying ? '' : 'luma-eq--paused'}`} role="img" aria-label={isPlaying ? 'Playing' : 'Paused'}>
+                        <span /><span /><span /><span />
+                    </span>
                 )}
-            </div>
-
-            <div className="flex-1 min-w-0">
-                <GlassHeading as="h4" className={`font-medium truncate text-sm ${isCurrent ? "text-white" : "text-white/80"}`}>
-                    {song.title || song.path.split('/').pop()}
-                </GlassHeading>
-                <GlassText as="p" className="text-xs text-white/65 truncate group-hover:text-white/60 transition-colors">
-                    {song.artist || "Unknown Artist"} • {song.album || "Unknown Album"}
-                </GlassText>
-            </div>
-            <div className="text-xs font-mono text-white/60 pl-4 group-hover:text-white/65 w-12 text-right">
                 {Math.floor(song.duration_seconds / 60)}:{String(Math.floor(song.duration_seconds) % 60).padStart(2, '0')}
             </div>
 
             {/* Actions Menu */}
-            <div className="relative ml-2">
+            <div className="luma-song-menu">
                 <GlassButton
-                    variant="ghost"
+                    variant="ghost" shape="circle"
                     aria-label={`Actions for ${song.title || 'track'}`} title="Track actions"
+                    aria-expanded={menuOpen}
                     onClick={(e) => {
                         e.stopPropagation();
                         onMenuToggle(song);
                     }}
-                    className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${menuOpen ? 'bg-white/10 text-white opacity-100' : 'text-white/60 hover:text-white hover:bg-white/10 opacity-70 group-hover:opacity-100 focus-visible:opacity-100'}`}
+                    className="luma-song-menu-button"
                 >
-                    <IconMoreVertical size={20} />
+                    <IconMoreVertical size={18} />
                 </GlassButton>
 
                 {menuOpen && (
                     <GlassCard
                         onClick={(e) => e.stopPropagation()}
-                        className="luma-track-menu !p-0 absolute right-0 top-full mt-1 w-56 z-[100] overflow-visible animate-fade-in"
+                        className="luma-track-menu luma-menu absolute right-0 top-full mt-1 w-56 z-[100] overflow-visible"
                     >
-                        <GlassButton variant="ghost" className="w-full text-left p-3" disabled={song.missing} onClick={() => onQueue(song, true)}>Play next</GlassButton>
-                        <GlassButton variant="ghost" className="w-full text-left p-3" disabled={song.missing} onClick={() => onQueue(song, false)}>Add to queue</GlassButton>
-                        {/* Song Info Option */}
-                        <GlassButton variant="ghost"
+                        <GlassButton variant="ghost" className="luma-menu-item" disabled={song.missing} onClick={() => onQueue(song, true)}><IconNextTrack size={16} />Play next</GlassButton>
+                        <GlassButton variant="ghost" className="luma-menu-item" disabled={song.missing} onClick={() => onQueue(song, false)}><IconQueue size={16} />Add to queue</GlassButton>
+                        <GlassButton variant="ghost" className="luma-menu-item"
                             onClick={(e) => {
                                 e.stopPropagation();
                                 onShowInfo(song);
                                 onMenuToggle(song);
                             }}
-                            className="w-full text-left px-4 py-3 text-sm text-white/80 hover:bg-white/10 hover:text-white transition-colors flex items-center gap-3 border-b border-white/5 relative z-10"
                         >
-                            <IconInfo size={18} className="text-white/65" />
-                            Song Info
+                            <IconInfo size={16} />Song info
                         </GlassButton>
+                        <div className="luma-menu-separator" role="separator" />
 
-                        {/* Add to Playlist Trigger - with + icon */}
                         <div className="relative">
                             <GlassButton variant="ghost"
                                 onClick={(e) => {
                                     e.stopPropagation();
                                     setShowSubmenu(!showSubmenu);
                                 }}
-                                className={`w-full text-left px-4 py-3 text-sm transition-colors flex items-center justify-between ${showSubmenu ? 'bg-white/10 text-white' : 'text-white/80 hover:bg-white/10 hover:text-white'}`}
+                                aria-expanded={showSubmenu}
+                                className="luma-menu-item" data-active={showSubmenu || undefined}
                             >
-                                <div className="flex items-center gap-3">
-                                    <IconPlus size={18} className="text-white/65" />
-                                    Add to Playlist
-                                </div>
+                                <IconPlus size={16} />
+                                <span className="flex-1">Add to playlist</span>
+                                <IconChevronLeft size={14} />
                             </GlassButton>
 
-                            {/* Side Submenu - Absolute Left */}
                             {showSubmenu && (
                                 <GlassCard
                                     onClick={(e) => e.stopPropagation()}
-                                    className="luma-track-menu !p-0 absolute right-full top-0 mr-2 w-48 z-[101] overflow-hidden animate-fade-in"
+                                    className="luma-track-menu luma-menu absolute right-full top-0 mr-2 w-52 z-[101] overflow-hidden"
                                 >
-                                    <div className="px-4 py-2 text-[10px] text-white/65 font-mono uppercase tracking-wider bg-white/5 border-b border-white/5">
-                                        Select Playlists
-                                    </div>
-                                    <div className="max-h-48 overflow-y-auto scrollbar-hidden">
+                                    <div className="luma-menu-label">Playlists</div>
+                                    <div className="max-h-48 overflow-y-auto luma-scroll">
                                         {playlists.length === 0 ? (
-                                            <div className="px-4 py-3 text-sm text-white/60 italic text-center">No playlists created</div>
+                                            <div className="px-3 py-3 text-sm luma-text-3 text-center">No playlists yet</div>
                                         ) : (
                                             playlists.map((pl, i) => {
                                                 const isAdded = pl.tracks.includes(song.path);
                                                 return (
-                                                    <div key={i} className="px-4 py-2">
+                                                    <div key={i} className="px-3 py-1">
                                                         <GlassCheckbox label={pl.name} aria-label={pl.name} checked={isAdded}
                                                             onChange={() => onAddToPlaylist(song, pl.name, true)} />
                                                     </div>
@@ -308,6 +320,6 @@ const SongRow = memo(({
                     </GlassCard>
                 )}
             </div>
-        </GlassCard>
+        </div>
     );
 });

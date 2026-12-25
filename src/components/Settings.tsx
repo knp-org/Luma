@@ -73,7 +73,7 @@ export function Settings({
   return (
     <div className="p-6 max-w-3xl mx-auto w-full space-y-5 pb-32 overflow-x-hidden">
       <div className="flex items-center justify-between gap-4">
-        <GlassHeading as="h1" className="text-2xl">
+        <GlassHeading as="h1" className="luma-page-title">
           Settings
         </GlassHeading>
         <GlassButton

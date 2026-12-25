@@ -165,34 +165,52 @@ body::-webkit-scrollbar,
 
 /* Shared monochrome surfaces and controls. */
 .luma-app {
-    --text-secondary: #b8b8b8;
-    --text-muted: #ababab;
+    /* Text: three tones only. */
+    --text-primary: #fff;
+    --text-secondary: rgba(255, 255, 255, 0.72);
+    --text-muted: rgba(255, 255, 255, 0.5);
+    /* Glass surfaces sit over the ambient backdrop, so keep them translucent. */
     --glass-surface: rgba(255, 255, 255, 0.045);
-    --glass-surface-elevated: rgba(255, 255, 255, 0.075);
-    --glass-border: rgba(255, 255, 255, 0.12);
-    --glass-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+    --glass-surface-elevated: rgba(255, 255, 255, 0.08);
+    --glass-surface-active: color-mix(in srgb, var(--accent) 16%, rgba(255, 255, 255, 0.06));
+    --glass-border: rgba(255, 255, 255, 0.09);
+    --glass-border-bright: rgba(255, 255, 255, 0.18);
+    --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    --glass-shadow: 0 10px 30px -12px rgba(0, 0, 0, 0.55), var(--glass-highlight);
+    --surface-chrome: rgba(12, 12, 14, 0.5);
+    --surface-popover: rgba(24, 24, 28, 0.9);
+    --chrome-blur: blur(28px) saturate(170%);
+    --popover-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06), var(--glass-highlight);
     --radius-md: 12px;
     --radius-lg: 16px;
+    /* Motion */
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --dur-fast: 150ms;
+    --dur-med: 250ms;
+    --dur-slow: 450ms;
+    --transition-fast: all var(--dur-fast) var(--ease-out);
+    --transition-smooth: all var(--dur-med) var(--ease-out);
     color-scheme: dark;
 }
 .luma-app :is(button, input, select, textarea, [tabindex]):focus-visible {
-    outline: 2px solid #ededed;
+    outline: 2px solid color-mix(in srgb, var(--accent) 70%, white);
     outline-offset: 3px;
 }
 .luma-app button:disabled { cursor: not-allowed; opacity: 0.45; }
 .luma-app .text-glow { text-shadow: none; }
 .luma-app .glass-card { box-shadow: var(--glass-shadow); }
-.luma-muted { color: #b8b8b8; }
+.luma-muted, .luma-text-2 { color: var(--text-secondary); }
+.luma-text-3 { color: var(--text-muted); }
 .luma-app .luma-icon-button { --ctl-dim: 44px; padding: 0; position: relative; }
 .luma-app .luma-play-button { --ctl-dim: 64px; }
 .luma-status-dot { position: absolute; right: 6px; top: 6px; width: 5px; height: 5px; border-radius: 50%; background: #fff; }
-.luma-sidebar { display: flex; flex-direction: column; gap: 28px; width: 216px; flex-shrink: 0; padding: 24px 16px; overflow-y: auto; background: rgba(255, 255, 255, 0.025); border-right: 1px solid var(--glass-border); z-index: 20; }
+.luma-sidebar { display: flex; flex-direction: column; gap: 28px; width: 216px; flex-shrink: 0; padding: 24px 16px; overflow-y: auto; background: var(--surface-chrome); backdrop-filter: var(--chrome-blur); -webkit-backdrop-filter: var(--chrome-blur); border-right: 1px solid var(--glass-border); z-index: 20; }
 .luma-brand { display: flex; align-items: center; gap: 12px; padding: 0 10px; font-size: 25px; font-weight: 650; letter-spacing: -0.7px; }
 .luma-sidebar nav { display: flex; flex-direction: column; gap: 6px; }
 .luma-app .luma-nav-item { display: flex; justify-content: flex-start; gap: 12px; width: 100%; min-height: 44px; padding: 10px 12px; text-align: left; }
 .luma-nav-item:last-child { margin-top: 12px; }
 .luma-mobile-nav { display: none; }
-.luma-library-header { flex-shrink: 0; position: relative; z-index: 10; padding: 20px 24px 16px; border-bottom: 1px solid var(--glass-border); background: rgba(18, 18, 18, 0.94); }
+.luma-library-header { flex-shrink: 0; position: relative; z-index: 10; padding: 20px 24px 16px; border-bottom: 1px solid var(--glass-border); }
 .luma-library-title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
 .luma-library-tools { display: flex; align-items: center; gap: 16px; }
 .luma-search { position: relative; flex: 1; min-width: 100px; }
@@ -203,7 +221,7 @@ body::-webkit-scrollbar,
 .luma-sort .glass-select { min-height: 44px; }
 .luma-album-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
 .luma-player-bar-shell { flex-shrink: 0; position: relative; z-index: 50; }
-.luma-player-bar[data-player-bar] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 1.3fr) minmax(160px, 0.7fr); gap: 24px; align-items: center; padding: 12px 24px; background: rgba(22, 22, 22, 0.98); border-top: 1px solid var(--glass-border); }
+.luma-player-bar[data-player-bar] { display: grid; grid-template-columns: minmax(0, 1fr) minmax(310px, 1.3fr) minmax(160px, 0.7fr); gap: 24px; align-items: center; padding: 12px 24px; background: var(--surface-chrome); backdrop-filter: var(--chrome-blur); -webkit-backdrop-filter: var(--chrome-blur); border-top: 1px solid var(--glass-border); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04); }
 .luma-now-playing { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .luma-app .luma-open-player { display: flex; justify-content: flex-start; gap: 12px; flex: 1; min-width: 0; padding: 0; text-align: left; }
 .luma-bar-center { display: flex; flex-direction: column; align-items: center; min-width: 0; }
@@ -219,10 +237,10 @@ body::-webkit-scrollbar,
 .luma-app .luma-playback-controls--compact .luma-transport .luma-play-button { --ctl-dim: 48px; margin: 0 4px; }
 .luma-playback-controls--compact .luma-secondary-controls { position: absolute; bottom: calc(100% + 12px); right: 0; width: 280px; max-width: calc(100vw - 24px); padding: 12px; z-index: 100; }
 .luma-compact-volume { display: none; }
-.luma-sleep-popover.glass-card { position: absolute; width: min(280px, calc(100vw - 32px)); max-height: min(480px, 70vh); overflow-y: auto; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 16px; z-index: 150; background: #242424; }
+.luma-sleep-popover.glass-card { position: absolute; width: min(280px, calc(100vw - 32px)); max-height: min(480px, 70vh); overflow-y: auto; bottom: 100%; left: 50%; transform: translateX(-50%); padding: 16px; z-index: 150; background: var(--surface-popover); }
 .luma-playback-controls--compact .luma-sleep-popover { bottom: calc(100% + 12px); }
 .luma-seek { width: 100%; }
-.luma-seek-times { display: flex; justify-content: space-between; margin-top: -7px; padding: 0 3px; color: #b8b8b8; font-size: 11px; font-variant-numeric: tabular-nums; }
+.luma-seek-times { display: flex; justify-content: space-between; margin-top: -7px; padding: 0 3px; color: var(--text-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
 .luma-slider { position: relative; min-width: 0; }
 .luma-app .glass-slider-container { height: 44px; }
 .luma-app .glass-slider-container:has(input:focus-visible) { outline: 2px solid var(--text-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
@@ -237,7 +255,7 @@ body::-webkit-scrollbar,
 .luma-panel-tabs { display: flex; gap: 4px; }
 .luma-panel-tabs button { min-height: 38px; }
 .luma-panel-body { display: flex; flex: 1; flex-direction: column; min-height: 0; overflow: hidden; }
-.luma-panel-description { padding: 12px 16px 0; color: #bcbcbc; font-size: 12px; }
+.luma-panel-description { padding: 12px 16px 0; color: var(--text-muted); font-size: 12px; }
 .luma-lyrics-actions { padding: 8px 12px 0; }
 .luma-panel-backdrop { display: none; }
 @media (min-width: 1100px) {
@@ -252,9 +270,9 @@ body::-webkit-scrollbar,
     .luma-panel-backdrop { display: block; position: absolute; inset: 0; z-index: 35; background: #0009; border: 0; }
 }
 @media (max-width: 767px) {
-    .luma-mobile-nav { display: flex; align-items: center; justify-content: space-between; position: relative; flex-shrink: 0; z-index: 60; padding: 4px 12px; border-bottom: 1px solid var(--glass-border); background: #191919; }
+    .luma-mobile-nav { display: flex; align-items: center; justify-content: space-between; position: relative; flex-shrink: 0; z-index: 60; padding: 4px 12px; border-bottom: 1px solid var(--glass-border); background: var(--surface-chrome); backdrop-filter: var(--chrome-blur); -webkit-backdrop-filter: var(--chrome-blur); }
     .luma-app .luma-navigation-toggle { gap: 10px; min-height: 44px; padding: 6px 10px; }
-    .luma-mobile-brand { color: #aaa; font-size: 13px; font-weight: 600; letter-spacing: 1px; }
+    .luma-mobile-brand { color: var(--text-muted); font-size: 13px; font-weight: 600; letter-spacing: 1px; }
     .luma-mobile-menu.glass-card { position: absolute; top: calc(100% + 4px); left: 12px; right: 12px; padding: 8px; }
     .luma-mobile-nav nav { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .luma-mobile-nav .luma-nav-item:last-child { margin: 0; }
@@ -274,7 +292,7 @@ body::-webkit-scrollbar,
 }
 
 .luma-app .luma-sleep-popover.glass-card,
-.luma-app .luma-sleep-popover.glass-card:hover { background: #242424; }
+.luma-app .luma-sleep-popover.glass-card:hover { background: var(--surface-popover); }
 .luma-icon-button svg [opacity] { opacity: 1; }
 .luma-icon-button svg, .luma-nav-item svg { filter: none !important; }
 
@@ -293,7 +311,7 @@ body::-webkit-scrollbar,
 .luma-app .luma-queue-track { justify-content: flex-start; min-width: 0; }
 .luma-app .luma-secondary-controls.glass-card { margin: 0; }
 /* Opaque popovers use the library surface tokens so content stays readable. */
-.luma-mobile-menu, .luma-player-panel, .luma-track-menu, .luma-secondary-controls.glass-card { --glass-surface: #242424; --glass-surface-elevated: #242424; }
+.luma-mobile-menu, .luma-player-panel, .luma-track-menu, .luma-secondary-controls.glass-card, .luma-sleep-popover { --glass-surface: var(--surface-popover); --glass-surface-elevated: var(--surface-popover); --backdrop-blur: var(--chrome-blur); --glass-shadow: var(--popover-shadow); }
 @media (max-width: 479px) {
     .luma-playlist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 }
@@ -321,7 +339,7 @@ body::-webkit-scrollbar,
 .luma-app .luma-queue-drag { touch-action: none; cursor: grab; flex-shrink: 0; }
 .luma-queue-list[data-dragging="true"] { user-select: none; cursor: grabbing; }
 .luma-app .luma-queue-list[data-dragging="true"] .luma-queue-row { transition: transform 150ms ease; }
-.luma-app .luma-queue-list .luma-queue-row[data-drag-active="true"] { transition: none; will-change: transform; z-index: 2; --glass-surface: #242424; border-color: var(--glass-border-bright); }
+.luma-app .luma-queue-list .luma-queue-row[data-drag-active="true"] { transition: none; will-change: transform; z-index: 2; --glass-surface: var(--surface-popover); border-color: var(--glass-border-bright); }
 .luma-app .luma-queue-list[data-dragging="true"] .luma-queue-drag { cursor: grabbing; }
 
 html[data-pill-mode="true"], html[data-pill-mode="true"] body { background: transparent; }
@@ -334,3 +352,173 @@ html[data-pill-mode="true"], html[data-pill-mode="true"] body { background: tran
 .luma-pill-controls { display: flex; align-items: center; flex-shrink: 0; }
 .luma-app .luma-pill .glass-btn-ghost { --ctl-dim: 28px; padding: 0; }
 .luma-app .luma-pill-play { --ctl-dim: 38px; padding: 0; margin: 0 2px; }
+
+/* Now-playing equalizer shown beside the duration of the current track */
+.luma-eq { display: inline-flex; align-items: flex-end; gap: 2px; width: 14px; height: 12px; flex-shrink: 0; color: var(--accent); }
+.luma-eq > span { flex: 1; height: 100%; background: currentColor; border-radius: 1px; transform-origin: bottom; animation: luma-eq-bounce 0.9s ease-in-out infinite; }
+.luma-eq > span:nth-child(1) { animation-delay: -0.2s; }
+.luma-eq > span:nth-child(2) { animation-delay: -0.6s; animation-duration: 0.75s; }
+.luma-eq > span:nth-child(3) { animation-delay: -0.4s; animation-duration: 1.05s; }
+.luma-eq > span:nth-child(4) { animation-delay: -0.1s; animation-duration: 0.85s; }
+.luma-eq--paused > span { animation-play-state: paused; }
+@keyframes luma-eq-bounce { 0%, 100% { transform: scaleY(0.25); } 50% { transform: scaleY(1); } }
+@media (prefers-reduced-motion: reduce) {
+    .luma-eq > span { animation: none !important; }
+    .luma-eq > span:nth-child(odd) { transform: scaleY(0.55); }
+}
+
+/* ==========================================================================
+   Premium layer: adaptive palette, ambient backdrop, typography, list, motion
+   ========================================================================== */
+
+/* Palette colours are set on <html> by useAmbientPalette. Registering them
+   as <color> lets the browser crossfade between tracks. */
+@property --accent { syntax: '<color>'; inherits: true; initial-value: hsl(258 80% 76%); }
+@property --ambient-1 { syntax: '<color>'; inherits: true; initial-value: hsl(258 38% 26%); }
+@property --ambient-2 { syntax: '<color>'; inherits: true; initial-value: hsl(218 40% 20%); }
+:root {
+    --accent: hsl(258 80% 76%);
+    --ambient-1: hsl(258 38% 26%);
+    --ambient-2: hsl(218 40% 20%);
+    transition: --accent 900ms ease, --ambient-1 1400ms ease, --ambient-2 1400ms ease;
+}
+.luma-app ::selection { background: color-mix(in srgb, var(--accent) 40%, transparent); }
+
+/* Ambient backdrop: soft colour fields + vignette + film grain. Radial
+   gradients rather than blur filters keep it cheap to composite. */
+.luma-ambient { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #070708; }
+.luma-ambient > span { position: absolute; border-radius: 50%; will-change: transform; }
+.luma-ambient > span:nth-child(1) { width: 85vmax; height: 85vmax; left: -30vmax; top: -40vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--ambient-1) 85%, transparent), transparent); animation: luma-drift-a 40s ease-in-out infinite alternate; }
+.luma-ambient > span:nth-child(2) { width: 75vmax; height: 75vmax; right: -30vmax; bottom: -40vmax; background: radial-gradient(closest-side, color-mix(in srgb, var(--ambient-2) 80%, transparent), transparent); animation: luma-drift-b 52s ease-in-out infinite alternate; }
+.luma-ambient > span:nth-child(3) { width: 45vmax; height: 45vmax; left: 40%; top: 25%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent); animation: luma-drift-c 60s ease-in-out infinite alternate; }
+.luma-ambient::before { content: ''; position: absolute; inset: 0; z-index: 1; background: radial-gradient(ellipse 120% 90% at 50% 40%, transparent 35%, rgba(0, 0, 0, 0.55)); }
+.luma-ambient::after {
+    content: ''; position: absolute; inset: 0; z-index: 2; opacity: 0.045; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+.luma-ambient--player { z-index: 0; background: transparent; opacity: 0.7; }
+@keyframes luma-drift-a { to { transform: translate(12vmax, 8vmax) scale(1.08); } }
+@keyframes luma-drift-b { to { transform: translate(-10vmax, -6vmax) scale(1.12); } }
+@keyframes luma-drift-c { to { transform: translate(-18vmax, 10vmax) scale(0.9); } }
+
+/* Typography */
+.luma-page-title { margin: 0; color: var(--text-primary); font-size: clamp(28px, 2.6vw, 38px); font-weight: 750; letter-spacing: -0.028em; line-height: 1.1; }
+.luma-hero-title { color: var(--text-primary); font-size: clamp(32px, 4vw, 52px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.05; }
+.luma-page-meta { margin: 6px 0 0; color: var(--text-muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.luma-page-header { display: flex; align-items: baseline; gap: 14px; flex-shrink: 0; padding: 28px 24px 12px; }
+.luma-page-header .luma-page-meta { margin: 0; }
+.luma-eyebrow, .luma-label { color: var(--text-muted); font-size: 11px; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; }
+.luma-label { font-size: 10.5px; }
+
+/* Library header */
+.luma-library-header { padding: 28px 24px 16px; }
+.luma-library-title { align-items: flex-end; margin-bottom: 20px; }
+.luma-library-actions { display: flex; flex-shrink: 0; gap: 10px; }
+.luma-app .luma-library-actions .glass-btn { min-height: 40px; padding: 0 18px; gap: 8px; }
+.luma-app .luma-library-actions .glass-btn.primary { box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--accent) 70%, transparent); }
+
+/* Song list */
+.luma-song-scroll { container-type: inline-size; }
+.luma-song-columns {
+    position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; height: 36px;
+    margin: 0 -16px 6px; padding: 0 24px 0 86px;
+    background: var(--surface-chrome); backdrop-filter: var(--chrome-blur); -webkit-backdrop-filter: var(--chrome-blur);
+    border-bottom: 1px solid var(--glass-border);
+    color: var(--text-muted); font-size: 11px; font-weight: 650; letter-spacing: 0.1em; text-transform: uppercase;
+}
+.luma-song-columns-title { flex: 1; min-width: 0; }
+.luma-song-row {
+    position: relative; display: flex; align-items: center; gap: 14px; height: 100%; box-sizing: border-box;
+    padding: 0 8px; border-radius: 10px; cursor: pointer; outline-offset: -2px;
+    transition: background-color var(--dur-fast) var(--ease-out);
+}
+.luma-song-row:hover, .luma-song-row:focus-visible, .luma-song-row[data-menu-open] { background: rgba(255, 255, 255, 0.055); }
+.luma-song-row:active { background: rgba(255, 255, 255, 0.08); }
+.luma-song-row[data-current] { background: color-mix(in srgb, var(--accent) 11%, transparent); }
+.luma-song-row[data-current]::before { content: ''; position: absolute; left: 0; top: 16px; bottom: 16px; width: 3px; border-radius: 3px; background: var(--accent); }
+.luma-song-art { position: relative; flex-shrink: 0; width: 48px; height: 48px; overflow: hidden; border-radius: 8px; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.luma-song-play { position: absolute; inset: 0; z-index: 1; display: flex; align-items: center; justify-content: center; background: rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity var(--dur-fast) var(--ease-out); }
+.luma-song-row:hover .luma-song-play, .luma-song-row:focus-visible .luma-song-play { opacity: 1; }
+.luma-song-main { flex: 1; min-width: 0; }
+.luma-song-title, .luma-song-sub, .luma-song-album { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.luma-song-title { color: var(--text-primary); font-size: 14px; font-weight: 550; letter-spacing: -0.005em; transition: color var(--dur-med) var(--ease-out); }
+.luma-song-row[data-current] .luma-song-title { color: var(--accent); }
+.luma-song-sub { margin-top: 2px; color: var(--text-muted); font-size: 12.5px; }
+.luma-song-row:hover .luma-song-sub { color: var(--text-secondary); }
+.luma-song-album { display: none; flex: 0 0 30cqi; min-width: 0; color: var(--text-muted); font-size: 13px; }
+.luma-song-time { display: flex; flex-shrink: 0; align-items: center; justify-content: flex-end; gap: 10px; width: 64px; color: var(--text-muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.luma-song-row[data-current] .luma-song-time { color: var(--text-secondary); }
+.luma-song-menu { position: relative; display: flex; flex-shrink: 0; justify-content: center; width: 36px; }
+.luma-app .luma-song-menu-button { width: 34px; height: 34px; min-height: 34px; padding: 0; border-radius: 50%; color: var(--text-muted); opacity: 0; transition: opacity var(--dur-fast) var(--ease-out), color var(--dur-fast), background-color var(--dur-fast); }
+.luma-song-row:hover .luma-song-menu-button, .luma-song-row:focus-within .luma-song-menu-button, .luma-song-row[data-menu-open] .luma-song-menu-button { opacity: 1; }
+.luma-app .luma-song-menu-button:hover, .luma-app .luma-song-menu-button[aria-expanded="true"] { color: var(--text-primary); background: rgba(255, 255, 255, 0.1); }
+@media (hover: none) { .luma-app .luma-song-menu-button { opacity: 1; } }
+@container (min-width: 720px) {
+    .luma-song-album { display: block; }
+    .luma-song-sub-album { display: none; }
+}
+
+/* Menus */
+.luma-app .luma-menu.glass-card { padding: 6px; border-radius: 12px; animation: luma-pop-in 160ms var(--ease-out) backwards; transform-origin: top right; }
+.luma-app .luma-menu-item { display: flex; justify-content: flex-start; gap: 10px; width: 100%; min-height: 36px; padding: 0 10px; border-radius: 8px; color: var(--text-secondary); font-size: 13px; text-align: left; transition: background-color var(--dur-fast), color var(--dur-fast); }
+.luma-app .luma-menu-item svg { flex-shrink: 0; color: var(--text-muted); transition: color var(--dur-fast); }
+.luma-app .luma-menu-item:is(:hover, :focus-visible, [data-active]):not(:disabled) { color: var(--text-primary); background: rgba(255, 255, 255, 0.08); }
+.luma-app .luma-menu-item:is(:hover, :focus-visible, [data-active]):not(:disabled) svg { color: var(--accent); }
+.luma-menu-separator { height: 1px; margin: 4px 6px; background: var(--glass-border); }
+.luma-menu-label { padding: 8px 10px 6px; color: var(--text-muted); font-size: 10.5px; font-weight: 650; letter-spacing: 0.12em; text-transform: uppercase; }
+@keyframes luma-pop-in { from { opacity: 0; transform: translateY(-4px) scale(0.97); } }
+
+/* Navigation */
+.luma-brand img { filter: drop-shadow(0 6px 16px color-mix(in srgb, var(--accent) 45%, transparent)); }
+.luma-app .luma-nav-item { border: 1px solid transparent; border-radius: 10px; color: var(--text-secondary); font-weight: 550; transition: background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast); }
+.luma-app .luma-nav-item:hover { color: var(--text-primary); background: rgba(255, 255, 255, 0.05); }
+.luma-app .luma-nav-item[aria-current="page"] { color: var(--text-primary); background: color-mix(in srgb, var(--accent) 14%, rgba(255, 255, 255, 0.04)); border-color: color-mix(in srgb, var(--accent) 22%, transparent); box-shadow: var(--glass-highlight); }
+.luma-app .luma-nav-item[aria-current="page"] svg { color: var(--accent); }
+
+/* Toggle buttons (shuffle, repeat, favourite, timer) light up in the accent. */
+.luma-app .luma-icon-button.glass-btn[aria-pressed="true"] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+.luma-status-dot { background: var(--accent); }
+.luma-app .luma-play-button.glass-btn.primary { box-shadow: 0 10px 28px -8px color-mix(in srgb, var(--accent) 65%, transparent), inset 0 -2px 0 rgba(0, 0, 0, 0.08); transition: transform var(--dur-fast) var(--ease-out), box-shadow var(--dur-med) var(--ease-out), background-color var(--dur-fast); }
+.luma-app .luma-play-button.glass-btn.primary:hover:not(:disabled) { transform: scale(1.06); }
+
+/* Sliders: thin accent track, thumb appears on hover/focus. */
+.luma-app .glass-slider-track { height: 4px; background: rgba(255, 255, 255, 0.12); border-color: transparent; transition: height var(--dur-fast) var(--ease-out); }
+.luma-app .glass-slider-container:hover .glass-slider-track { height: 6px; }
+.luma-app .glass-slider-fill { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 60%, transparent), var(--accent)); box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent); }
+.luma-app .glass-slider-thumb { width: 12px; height: 12px; border: 0; background: #fff; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent), 0 2px 6px rgba(0, 0, 0, 0.5); opacity: 0; transition: opacity var(--dur-fast), transform var(--dur-fast) var(--ease-out); }
+.luma-app .glass-slider-container:is(:hover, :has(input:focus-visible)) .glass-slider-thumb { opacity: 1; box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 30%, transparent), 0 2px 6px rgba(0, 0, 0, 0.5); }
+@media (hover: none) { .luma-app .glass-slider-thumb { opacity: 1; } }
+
+/* Player bar */
+.luma-now-playing .luma-open-player > div:first-child { box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.07); transition: transform var(--dur-med) var(--ease-out); }
+.luma-now-playing .luma-open-player:hover:not(:disabled) > div:first-child { transform: scale(1.05); }
+
+/* Player page */
+.luma-player-page { animation: luma-sheet-in var(--dur-slow) var(--ease-out) backwards; }
+.luma-player-hero-art { box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.85), 0 0 90px -10px color-mix(in srgb, var(--accent) 35%, transparent); transition: box-shadow 900ms ease; }
+.luma-player-title { color: var(--text-primary); font-size: clamp(22px, 3vw, 32px); font-weight: 750; letter-spacing: -0.025em; line-height: 1.15; }
+.luma-favorite--on { color: var(--accent); }
+@keyframes luma-sheet-in { from { opacity: 0; transform: translateY(28px) scale(0.985); } }
+
+/* Album grid: unboxed tiles, the artwork carries the card. */
+.luma-app .luma-album-grid > .glass-card { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
+.luma-app .luma-album-grid > .glass-card:hover { background: rgba(255, 255, 255, 0.04); border-color: transparent; }
+
+/* Artwork placeholder */
+.luma-art-placeholder { color: rgba(255, 255, 255, 0.55); }
+
+/* Press feedback and view transitions. */
+.luma-app :is(.glass-btn, .glass-btn-ghost):active:not(:disabled) { transform: scale(0.96); }
+.luma-main > :not(.luma-mobile-nav) { animation: luma-view-in var(--dur-slow) var(--ease-out) backwards; }
+@keyframes luma-view-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* Scrollbars: thin overlay-style thumb that appears on hover. */
+.luma-scroll::-webkit-scrollbar, .luma-sidebar::-webkit-scrollbar { width: 10px; height: 10px; }
+.luma-scroll::-webkit-scrollbar-track, .luma-sidebar::-webkit-scrollbar-track { background: transparent; }
+.luma-scroll::-webkit-scrollbar-thumb, .luma-sidebar::-webkit-scrollbar-thumb { background-color: transparent; background-clip: padding-box; border: 3px solid transparent; border-radius: 10px; }
+.luma-scroll:hover::-webkit-scrollbar-thumb, .luma-sidebar:hover::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, 0.16); }
+.luma-scroll::-webkit-scrollbar-thumb:hover, .luma-sidebar::-webkit-scrollbar-thumb:hover { background-color: rgba(255, 255, 255, 0.3); }
+@supports not selector(::-webkit-scrollbar) {
+    .luma-scroll { scrollbar-width: thin; scrollbar-color: transparent transparent; }
+    .luma-scroll:hover { scrollbar-color: rgba(255, 255, 255, 0.2) transparent; }
+}

@@ -83,7 +83,7 @@ export function Playlists({ songs, playlists, onRefresh, onPlayPlaylist }: Playl
     return (
         <div className="p-6 min-h-full flex flex-col">
             <div className="mb-8">
-                <GlassHeading as="h1" className="text-3xl font-bold text-white tracking-tight drop-shadow-lg">Your Playlists</GlassHeading>
+                <GlassHeading as="h1" className="luma-page-title">Your Playlists</GlassHeading>
                 <div className="mt-2">
                     <GlassBadge>{playlists.length} playlists</GlassBadge>
                 </div>
@@ -141,7 +141,7 @@ export function Playlists({ songs, playlists, onRefresh, onPlayPlaylist }: Playl
                         </div>
                         <div className="flex flex-col gap-4">
                             <div>
-                                <GlassHeading as="h1" className="text-4xl font-bold text-white mb-2 tracking-tight">{selectedPlaylist.name}</GlassHeading>
+                                <GlassHeading as="h1" className="luma-hero-title mb-2">{selectedPlaylist.name}</GlassHeading>
                                 <div className="mt-1">
                                     <GlassBadge>{selectedPlaylist.tracks.length} Songs</GlassBadge>
                                 </div>
@@ -168,7 +168,7 @@ export function Playlists({ songs, playlists, onRefresh, onPlayPlaylist }: Playl
                         </div>
                     </div>
 
-                    <div className="flex-1 overflow-y-auto scrollbar-hidden">
+                    <div className="flex-1 overflow-y-auto luma-scroll">
                         {selectedPlaylist.tracks.length === 0 ? (
                             <GlassEmptyState
                                 icon={<IconMusicNote size={48} />}
@@ -196,7 +196,7 @@ export function Playlists({ songs, playlists, onRefresh, onPlayPlaylist }: Playl
                                         onClick={() => handlePlayContext(selectedPlaylist, idx, false)}
                                         className="flex items-center gap-4 !p-3 text-white/80 hover:bg-white/5 rounded-lg cursor-pointer transition-colors border-b border-white/5 last:border-0 hover:border-transparent group"
                                     >
-                                        <div className="text-white/60 w-6 text-right font-mono text-xs">{idx + 1}</div>
+                                        <div className="text-white/60 w-6 text-right tabular-nums text-xs">{idx + 1}</div>
                                         <div className="w-10 h-10 rounded overflow-hidden bg-white/5 flex-shrink-0">
                                             <AlbumArt song={displaySong} className="w-full h-full object-cover" />
                                         </div>
@@ -308,7 +308,7 @@ function PlaylistCard({ playlist, songs, onSelect }: { playlist: Playlist, songs
             <div className="flex justify-between items-center">
                 <div className="flex-1 min-w-0">
                     <GlassHeading as="h3" className="font-medium text-white/90 truncate text-sm px-1">{playlist.name}</GlassHeading>
-                    <GlassText as="p" className="text-[10px] text-white/65 font-mono px-1 whitespace-nowrap">{playlist.tracks.length} tracks</GlassText>
+                    <GlassText as="p" className="text-[10px] text-white/65 tabular-nums px-1 whitespace-nowrap">{playlist.tracks.length} tracks</GlassText>
                 </div>
                 <GlassButton variant="secondary" shape="circle" size="sm"
                     onClick={async (e) => {

@@ -90,7 +90,7 @@ export function Genres({ songs, onPlaySong }: GenresProps) {
                         </div>
                     </div>
                     <div className="min-w-0">
-                        <GlassHeading as="h1" className="text-5xl font-bold text-white mb-3 tracking-tight truncate pb-1">
+                        <GlassHeading as="h1" className="luma-hero-title mb-3 truncate pb-1">
                             {selectedGenre.name}
                         </GlassHeading>
                         <div className="mt-2">
@@ -99,7 +99,7 @@ export function Genres({ songs, onPlaySong }: GenresProps) {
                     </div>
                 </div>
 
-                <div className="flex-1 overflow-y-auto scrollbar-hidden">
+                <div className="flex-1 overflow-y-auto luma-scroll">
                     <div className="grid grid-cols-1 gap-1">
                         {selectedGenre.songs.sort((a, b) => (a.title || "").localeCompare(b.title || "")).map((song, idx) => (
                             <GlassCard
@@ -109,7 +109,7 @@ export function Genres({ songs, onPlaySong }: GenresProps) {
                                 onClick={() => onPlaySong(song, selectedGenre.songs)}
                                 className="flex items-center gap-4 !p-3 text-white/80 hover:bg-white/5 rounded-xl cursor-pointer transition-all border border-transparent hover:border-white/5 group"
                             >
-                                <div className="text-white/60 w-8 text-right font-mono text-sm group-hover:text-white/65 transition-colors">
+                                <div className="text-white/60 w-8 text-right tabular-nums text-sm group-hover:text-white/65 transition-colors">
                                     {(idx + 1).toString().padStart(2, '0')}
                                 </div>
                                 <div className="flex-1 min-w-0">
@@ -120,7 +120,7 @@ export function Genres({ songs, onPlaySong }: GenresProps) {
                                         {song.artist} • {song.album}
                                     </div>
                                 </div>
-                                <div className="text-xs font-mono text-white/60 group-hover:text-white/65 transition-colors">
+                                <div className="text-xs tabular-nums text-white/60 group-hover:text-white/65 transition-colors">
                                     {Math.floor(song.duration_seconds / 60)}:{String(Math.floor(song.duration_seconds) % 60).padStart(2, '0')}
                                 </div>
                             </GlassCard>
@@ -134,11 +134,11 @@ export function Genres({ songs, onPlaySong }: GenresProps) {
     return (
         <div className="p-6 h-full flex flex-col animate-fade-in">
             <div className="flex items-center justify-between mb-8 pl-2">
-                <GlassHeading as="h1" className="text-3xl font-bold text-white tracking-tight drop-shadow-lg">Genres</GlassHeading>
+                <GlassHeading as="h1" className="luma-page-title">Genres</GlassHeading>
                 <GlassBadge>{genres.length} genres</GlassBadge>
             </div>
 
-            <div className="grid grid-cols-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 overflow-y-auto scrollbar-hidden pb-32">
+            <div className="grid grid-cols-6 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-6 overflow-y-auto luma-scroll pb-32">
                 {genres.slice(0, visibleCount).map((genre, idx) => (
                     <GlassCard
                         key={idx}

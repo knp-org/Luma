@@ -33,6 +33,15 @@ export function useSongArt(song: Song | null) {
     return useArtwork(song, false, true).art;
 }
 
+/** Stable two-tone gradient for songs without artwork, seeded by album (or artist/path). */
+export function placeholderGradient(song: Song): string {
+    const seed = song.album || song.artist || song.path;
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) | 0;
+    const hue = Math.abs(hash) % 360;
+    return `linear-gradient(135deg, hsl(${hue} 42% 34%), hsl(${(hue + 48) % 360} 48% 16%))`;
+}
+
 export function AlbumArt({ song, className, placeholderContent, useOriginal = false, objectFit = 'cover', smooth = false }: AlbumArtProps) {
     const key = artworkKey(song, useOriginal);
     const [visibleKey, setVisibleKey] = useState<string | null>(null);
@@ -57,7 +66,7 @@ export function AlbumArt({ song, className, placeholderContent, useOriginal = fa
     return (
         <div ref={imgRef} className={`${className} relative overflow-hidden bg-white/5`}>
             {!song.has_album_art || failed ? (
-                <div className="w-full h-full flex items-center justify-center text-white/60">
+                <div className="luma-art-placeholder w-full h-full flex items-center justify-center" style={{ backgroundImage: placeholderGradient(song) }}>
                     {placeholderContent || <IconMusicNote size="40%" />}
                 </div>
             ) : art ? (

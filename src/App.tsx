@@ -9,6 +9,7 @@ import { usePillMode } from "./hooks/usePillMode";
 import { exit } from "@tauri-apps/plugin-process";
 import { Song } from "./models";
 import { usePlayer, usePlaylists, useLibrary, usePlaybackPersistence } from "./hooks";
+import { useAmbientPalette } from "./hooks/useAmbientPalette";
 
 // Components
 import {
@@ -128,6 +129,8 @@ function App() {
     menuOpenFor,
     setMenuOpenFor,
   } = usePlaylists({ currentSong });
+
+  useAmbientPalette(currentSong);
 
   const favoriteSongs = useMemo(() => {
     const paths = new Set(playlists.find(playlist => playlist.name === "Favorites")?.tracks ?? []);
@@ -250,7 +253,7 @@ function App() {
       error={pill.error || error || ''} onRestore={restoreFullPlayer}
       onTogglePlay={togglePlay} onPrevious={prevTrack} onNext={nextTrack}
       onSeekBackward={seekBackward} onSeekForward={seekForward} />}
-    <div className="luma-app flex flex-col h-screen w-screen bg-neutral-950 text-white font-sans overflow-hidden selection:bg-white/30"
+    <div className="luma-app relative isolate flex flex-col h-screen w-screen bg-neutral-950 text-white font-sans overflow-hidden selection:bg-white/30"
       style={pill.active ? { display: 'none' } : undefined} inert={pill.active || undefined}>
       <Titlebar />
 
@@ -303,11 +306,8 @@ function App() {
         />
       )}
 
-      {/* Glassmorphic Background */}
-      <div className="absolute inset-0 bg-gradient-to-br from-neutral-950 via-neutral-900 to-neutral-950 -z-10"></div>
-      <div className="absolute top-[-20%] left-[-10%] w-[60%] h-[60%] bg-gradient-to-br from-white/10 to-transparent rounded-full blur-[100px] pointer-events-none"></div>
-      <div className="absolute bottom-[-20%] right-[-15%] w-[50%] h-[50%] bg-gradient-to-tl from-white/5 to-transparent rounded-full blur-[120px] pointer-events-none"></div>
-      <div className="absolute top-[30%] right-[10%] w-[30%] h-[30%] bg-white/3 rounded-full blur-[80px] pointer-events-none"></div>
+      {/* Ambient backdrop tinted by the current artwork (see useAmbientPalette). */}
+      <div className="luma-ambient" aria-hidden="true"><span /><span /><span /></div>
 
       {/* Main Content Area */}
       <div className="flex-1 flex overflow-hidden" inert={showPlayerPage && currentSong ? true : undefined}>
@@ -315,13 +315,12 @@ function App() {
         <Sidebar currentView={currentView} onViewChange={setCurrentView} />
 
         {/* View Content */}
-        <main className="flex-1 flex flex-col min-w-0 relative">
-          <div className="absolute inset-0 bg-white/[0.02] backdrop-blur-sm -z-10"></div>
+        <main className="luma-main flex-1 flex flex-col min-w-0 relative">
 
           <MobileNavigation currentView={currentView} onViewChange={setCurrentView} />
-          {currentView === 'queue' && <div className="flex flex-col flex-1 min-h-0"><GlassHeading as="h1" className="text-2xl font-bold p-4 shrink-0">Queue · {queue.length} tracks</GlassHeading><QueueEditor queue={queue} currentIndex={currentIndex} onPlayIndex={playIndex} onMove={moveQueue} onRemove={removeFromQueue} onSaved={loadPlaylists} /></div>}
+          {currentView === 'queue' && <div className="flex flex-col flex-1 min-h-0"><div className="luma-page-header"><GlassHeading as="h1" className="luma-page-title">Queue</GlassHeading><span className="luma-page-meta">{queue.length} {queue.length === 1 ? 'track' : 'tracks'}</span></div><QueueEditor queue={queue} currentIndex={currentIndex} onPlayIndex={playIndex} onMove={moveQueue} onRemove={removeFromQueue} onSaved={loadPlaylists} /></div>}
           {currentView === "settings" && (
-            <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hidden">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden luma-scroll">
               <Settings
                 settings={settings}
                 songs={songs}
@@ -338,19 +337,19 @@ function App() {
           )}
 
           {currentView === "playlists" && (
-            <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hidden">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden luma-scroll">
               <Playlists songs={songs} playlists={playlists} onRefresh={loadPlaylists} onPlayPlaylist={handlePlayPlaylist} />
             </div>
           )}
 
           {currentView === "albums" && (
-            <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hidden">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden luma-scroll">
               <Albums songs={songs} onPlaySong={playSong} />
             </div>
           )}
 
           {currentView === "genres" && (
-            <div className="flex-1 overflow-y-auto overflow-x-hidden scrollbar-hidden">
+            <div className="flex-1 overflow-y-auto overflow-x-hidden luma-scroll">
               <Genres songs={songs} onPlaySong={playSong} />
             </div>
           )}

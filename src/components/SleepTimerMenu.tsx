@@ -154,7 +154,7 @@ export function SleepTimerMenu({
             {activeTimer && (
                 <div className="mt-4 pt-3 border-t border-white/10 text-center">
                     <GlassText as="p" className="text-xs text-white/65 mb-1">Timer Active</GlassText>
-                    <GlassText as="p" className="text-sm font-mono text-white/80">
+                    <GlassText as="p" className="text-sm tabular-nums text-white/80">
                         Ends in {Math.ceil((activeTimer.endTime - Date.now()) / 60000)} min
                     </GlassText>
                 </div>
